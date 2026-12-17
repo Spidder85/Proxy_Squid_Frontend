@@ -1,0 +1,66 @@
+:root {
+  /* Основные цвета */
+  --color-background: #edf3f7;
+  --color-surface: #ffffff;
+  --color-primary: #1c3a54;
+  --color-primary-hover: #294f6f;
+  --color-accent: #3976ad;
+
+  /* Текст */
+  --color-text: #182535;
+  --color-text-secondary: #526574;
+
+  /* Границы */
+  --color-border: #d7e1e9;
+
+  /* Размеры */
+  --content-width: 1440px;
+  --page-padding: clamp(16px, 4vw, 48px);
+  --radius-small: 8px;
+  --radius-medium: 14px;
+
+  /* Тени */
+  --shadow-card: 0 4px 16px rgb(24 53 77 / 5%);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--color-background);
+  color: var(--color-text);
+  font: 16px/1.5 "Segoe UI", system-ui, sans-serif;
+}
+
+button,
+input,
+select {
+  font: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 3px;
+}
+
+.page-container {
+  width: 100%;
+  max-width: var(--content-width);
+  margin-inline: auto;
+  padding: 32px var(--page-padding);
+}
+
+.page-title {
+  margin: 0;
+  font-size: clamp(26px, 3vw, 36px);
+  font-weight: 650;
+  letter-spacing: -0.035em;
+}
