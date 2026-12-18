@@ -1,5 +1,10 @@
 <script setup lang="ts">
-import { computed, ref, watch } from 'vue'
+import {
+  computed,
+  ref,
+  watch,
+  onDeactivated,
+} from 'vue'
 import type { TrendMode, TrendSample } from './demoHistory'
 import ChartLegend from '@/components/charts/ChartLegend.vue'
 
@@ -127,6 +132,22 @@ function hidePoint() {
   activeIndex.value = null
 }
 
+onDeactivated(() => {
+  hidePoint()
+
+  chartSeries.value
+    ?.getAnimations()
+    .forEach(animation => animation.cancel())
+})
+
+onDeactivated(() => {
+  hidePoint()
+
+  chartSeries.value
+    ?.getAnimations()
+    .forEach(animation => animation.cancel())
+})
+
 function handlePointerMove(event: PointerEvent) {
   const svg = event.currentTarget as SVGSVGElement
   const matrix = svg.getScreenCTM()
@@ -169,7 +190,7 @@ watch(
   () => {
     const series = chartSeries.value
 
-    if (!series) return
+    if (!series?.isConnected) return
 
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
       return

@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue';
+import { RouterLink } from 'vue-router'
 import type { DemoClient } from './demoSnapshots';
 
 const props = defineProps<{
@@ -39,7 +40,18 @@ const clients = computed(() => {
         <ul v-else>
             <li v-for="client in clients" :key="`${client.kind}:${client.name}`">
                 <div>
-                    <strong>{{  client.name }}</strong>
+                    <RouterLink
+                        class="client-link"
+                        :to="{
+                            name: 'activity',
+                            query: {
+                            client: client.name,
+                            kind: client.kind,
+                            },
+                        }"
+                        >
+                        {{ client.name }}
+                        </RouterLink>
                     <small>{{ client.kind === 'pc' ? 'Подтверждённый ПК' : 'Пользователь'}}</small>
                 </div>
                 <span :aria-label="`Открытых соеднений: ${client.count}`">{{ client.count }}</span>
@@ -96,5 +108,36 @@ small {
 
 li > span {
     font-variant-numeric: tabular-nums;
+}
+
+.client-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--color-primery);
+    font-weight: 600;
+    text-decoration: none;
+    transition: color 180ms ease;
+}
+
+.client-link::after {
+    content: '↗';
+    font-size: 13px;
+    opacity: 0;
+    transform: translate(-3p, 3px);
+    transition:
+        opacity 180ms ease,
+        transform 180ms ease;
+}
+
+.client-link:hover,
+.client-link:focus-visible {
+  color: var(--color-accent);
+}
+
+.client-link:hover::after,
+.client-link:focus-visible::after {
+  opacity: 1;
+  transform: translate(0, 0);
 }
 </style>

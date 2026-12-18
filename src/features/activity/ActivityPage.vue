@@ -1,16 +1,15 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 import ActivityTable from './ActivityTable.vue'
+import ActivityFilters from "./ActivityFilters.vue";
 import ConnectionDrawer from './ConnectionDrawer.vue'
+import RefreshControl from '@/components/monitoring/RefreshControl.vue'
 import type { ActiveConnection } from './activity.types'
 import { domains } from '../overview/demoSnapshots'
 import { useProxyState } from '@/stores/useProxyState'
+import { useActivityFilters } from './useActivityFilters'
 
-const {
-  snapshot,
-  displayTime,
-  advanceSnapshot,
-} = useProxyState()
+const { snapshot } = useProxyState()
 const drawer = ref<InstanceType<typeof ConnectionDrawer> | null>(null)
 
 const connections = computed<ActiveConnection[]>(() =>
@@ -28,27 +27,62 @@ const connections = computed<ActiveConnection[]>(() =>
       })),
   ),
 )
+
+const {
+  search,
+  selectedClient,
+  selectedKind,
+  protocol,
+  duration,
+  hasFilters,
+  filteredConnections,
+  resetFilters,
+} = useActivityFilters(connections)
 </script>
 
 <template>
   <main class="page-container">
     <header>
-      <div>
-        <h1 class="page-title">Текущая активность</h1>
-        <p>Снимок в {{ displayTime }}</p>
-      </div>
+      <h1 class="page-title">Текущая активность</h1>
 
-      <button type="button" @click="advanceSnapshot">
-        Следующий снимок
-      </button>
+      <RefreshControl />
     </header>
 
-    <p class="counter">
-        Открытых соединений — {{ connections.length }}
+    <ActivityFilters
+        v-model:search="search"
+        v-model:kind="selectedKind"
+        v-model:protocol="protocol"
+        v-model:duration="duration"
+        :has-filters="hasFilters"
+        @reset="resetFilters"
+    />
+
+    <div v-if="selectedClient" class="active-filters">
+      <span class="filter-label">
+        Выбранный клиент
+      </span>
+
+      <span class="filter-chip">
+        {{ selectedClient }}
+      </span>
+
+      <button
+          class="reset-filters"
+          type="button"
+          @click="selectedClient = ''"
+      >
+        Убрать клиента
+      </button>
+    </div>
+
+    <p class="counter" aria-live="polite">
+      Показано {{ filteredConnections.length }}
+      из {{ connections.length }} соединений
     </p>
 
     <ActivityTable
-      :connections="connections"
+      :connections="filteredConnections"
+      :has-filters="hasFilters"
       @open-connection="drawer?.open($event)"
     />
 
@@ -81,5 +115,45 @@ button {
 
 button:hover {
     background: #294f6f;
+}
+
+.active-filters {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+
+  margin-top: 20px;
+  padding: 14px 18px;
+
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-medium);
+}
+
+.filter-label {
+  color: var(--color-text-secondary);
+  font-size: 14px;
+}
+
+.filter-chip {
+  padding: 5px 12px;
+  border-radius: 8px;
+  background: #e5efff;
+  color: #285e91;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.reset-filters {
+  margin-left: auto;
+  padding: 6px 12px;
+  background: transparent;
+  color: var(--color-accent);
+  font-size: 14px;
+}
+
+.reset-filters:hover {
+  background: #edf3f7;
 }
 </style>

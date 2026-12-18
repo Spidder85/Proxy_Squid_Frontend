@@ -1,7 +1,10 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue';
-import type { ActiveConnection } from './activity.types';
-import { formatDuration } from '@/utils/formatDuration';
+import { computed, ref, watch } from 'vue'
+import { useRoute } from 'vue-router'
+import type { ActiveConnection } from './activity.types'
+import { formatDuration } from '@/utils/formatDuration'
+import { usePagination } from '@/composables/usePagination'
+import TablePagination from '@/components/table/TablePagination.vue'
 
 const props = defineProps<{
     connections: readonly ActiveConnection[]
@@ -67,10 +70,42 @@ const sortedConnections = computed(() => {
     return collator.compare(String(first), String(second)) * direction
     })
 })
+
+const route = useRoute()
+
+const tableContainer = ref<HTMLElement | null>(null)
+
+const {
+  currentPage,
+  pageSize,
+  totalPages,
+  startIndex,
+  endIndex,
+  paginatedItems,
+  firstPage,
+  previousPage,
+  nextPage,
+  lastPage,
+} = usePagination<ActiveConnection>(sortedConnections)
+
+watch(
+    [sortField, sortDirection, () => route.query],
+    firstPage,
+)
+
+watch(
+    [currentPage, pageSize, sortField, sortDirection, () => route.query],
+    () => {
+      if (tableContainer.value) {
+        tableContainer.value.scrollTop = 0
+      }
+    },
+    { flush: 'post' },
+)
 </script>
 
 <template>
-  <div class="table-container">
+  <div ref="tableContainer" class="table-container">
     <table>
       <thead>
         <tr>
@@ -101,7 +136,7 @@ const sortedConnections = computed(() => {
 
       <tbody>
         <tr
-          v-for="connection in sortedConnections"
+          v-for="connection in paginatedItems"
           :key="connection.id"
         >
           <td class="client">
@@ -157,27 +192,52 @@ const sortedConnections = computed(() => {
       </tbody>
     </table>
   </div>
+
+  <TablePagination
+      v-model:page-size="pageSize"
+      :current-page="currentPage"
+      :total-pages="totalPages"
+      :total-items="connections.length"
+      :start-index="startIndex"
+      :end-index="endIndex"
+      @first="firstPage"
+      @previous="previousPage"
+      @next="nextPage"
+      @last="lastPage"
+  />
 </template>
 
 <style scoped>
 .table-container {
-    overflow-x: auto;
-    background: #fff;
-    border: 1px solid #d7e1e9;
-    border-radius: 14px;
+  max-height: 60vh;
+  overflow-x: auto;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-medium);
+  box-shadow: var(--shadow-card);
+
+  scrollbar-width: thin;
+  scrollbar-color: #b5c8d9 transparent;
 }
 
 table {
-    width: 100%;
-    border-collapse: collapse;
-    text-align: left;
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  text-align: left;
 }
 
 th {
-    background: #f4f7fa;
-    color: #526574;
-    font-size: 14px;
-    font-weight: 600;
+  position: sticky;
+  top: 0;
+  z-index: 2;
+
+  background: #f4f7fa;
+  color: #526574;
+  font-size: 14px;
+  font-weight: 600;
+
+  box-shadow: 0 1px 0 var(--color-border);
 }
 
 th, td {

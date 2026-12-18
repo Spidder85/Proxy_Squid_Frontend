@@ -8,5 +8,10 @@ useSnapshotRefresh()
 
 <template>
   <AppHeader />
-  <RouterView />
+
+  <RouterView v-slot="{ Component }">
+    <KeepAlive include="OverviewPage">
+      <component :is="Component" />
+    </KeepAlive>
+  </RouterView>
 </template>

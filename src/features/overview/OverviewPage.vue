@@ -3,6 +3,7 @@ import ConnectionMap from './ConnectionMap.vue'
 import ConnectionTrend from './ConnectionTrend.vue'
 import ConnectionClients from './ConnectionClients.vue'
 import OverviewMetrics from './OverviewMetrics.vue'
+import RefreshControl from "@/components/monitoring/RefreshControl.vue";
 
 import { domains, snapshots } from './demoSnapshots'
 import { useConnectionHistory } from './useConnectionHistory'
@@ -12,12 +13,7 @@ import { computed, ref, nextTick } from 'vue'
 import { useProxyState } from '@/stores/useProxyState'
 
 
-const {
-  snapshot,
-  displayTime,
-  autoRefresh,
-  advanceSnapshot,
-} = useProxyState()
+const { snapshot } = useProxyState()
 
 const connections = computed(() => snapshot.value.connectionsByDomain.flat())
 const { currentMetrics } = useProxyMetrics()
@@ -118,6 +114,8 @@ async function handleMetricSelect(key: string) {
   <main class="page-container">
     <header class="page-header">
       <h1 class="page-title">Обзор прокси</h1>
+
+      <RefreshControl />
     </header>
   
     <OverviewMetrics
@@ -132,16 +130,9 @@ async function handleMetricSelect(key: string) {
     >
       <div class="summary">
         <h2 id="activity-heading">Открытые соединения</h2>
-        <output class="total">{{ currentMetrics.connections }}</output>
-        <p>Снимок в {{ displayTime }}</p>
-        <button type="button" @click="advanceSnapshot">Следующий снимок</button>
-        <button
-          type="button"
-          :aria-pressed="autoRefresh"
-          @click="autoRefresh = !autoRefresh"
-        >
-          {{ autoRefresh ? 'Остановить автообновление' : 'Включить автообновление' }}
-        </button>
+        <output class="total">
+          {{ currentMetrics.connections }}
+        </output>
       </div>
 
       <ul class="domains" aria-label="Соединения по доменам">
